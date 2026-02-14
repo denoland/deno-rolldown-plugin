@@ -17,6 +17,13 @@ Deno.test("should load and resolve", async () => {
     const text = await plugin.load(value);
     assertEquals(text, Deno.readTextFileSync(value));
   }
+  // non exist file
+  {
+    const value = await plugin.resolveId("./non-exist-file.ts", undefined, {
+      kind: "import-statement",
+    });
+    assertEquals(value, null); // Should return null to allow other plugins to resolve it.
+  }
   // node specifier
   {
     const value = await plugin.resolveId("node:events", import.meta.url, {
@@ -25,7 +32,7 @@ Deno.test("should load and resolve", async () => {
     if (typeof value === "string") {
       throw new Error("Fail.");
     }
-    assertEquals(value.external, true);
-    assertEquals(value.id, "node:events");
+    assertEquals(value?.external, true);
+    assertEquals(value?.id, "node:events");
   }
 });
